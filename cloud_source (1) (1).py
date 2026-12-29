@@ -5,6 +5,20 @@ import os
 import json
 import threading
 import shutil
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+class _Health(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"OK")
+    def log_message(self, *args):
+        pass
+
+threading.Thread(
+    target=lambda: HTTPServer(("0.0.0.0", 8080), _Health).serve_forever(),
+    daemon=True,
+).start()
 from datetime import datetime, timedelta
 from telethon import TelegramClient, events, Button
 from telethon.sessions import StringSession
